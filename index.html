@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Foil & Fortune Cardshop</title>
+  <style>
+    :root {
+      --ink: #241c16;
+      --paper: #fff8ea;
+      --paper-2: #f2e5cb;
+      --wood: #8a5530;
+      --wood-dark: #3b2318;
+      --green: #24735a;
+      --green-dark: #184f3f;
+      --gold: #c8932e;
+      --red: #b94838;
+      --blue: #316c9f;
+      --violet: #6f4c9d;
+      --shadow: 0 16px 40px rgba(35, 22, 11, .24);
+      --small-shadow: 0 8px 18px rgba(35, 22, 11, .16);
+      color-scheme: light;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 18% 10%, rgba(255, 232, 165, .52), transparent 26rem),
+        radial-gradient(circle at 84% 8%, rgba(94, 150, 150, .28), transparent 22rem),
+        linear-gradient(135deg, #f7efd9 0%, #e8d4ae 48%, #c9925e 100%);
+      overflow-x: hidden;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      color: #fffaf1;
+      background: linear-gradient(180deg, #2d8368, #1c5e4b);
+      box-shadow: inset 0 1px rgba(255, 255, 255, .28), 0 4px 0 #153d32, var(--small-shadow);
+      cursor: pointer;
+      font-weight: 800;
+      letter-spacing: 0;
+      transition: transform .12s ease, filter .12s ease, box-shadow .12s ease;
+    }
+
+    button:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: translateY(2px);
+      box-shadow: inset 0 1px rgba(255, 255, 255, .22), 0 2px 0 #153d32, var(--small-shadow);
+    }
+
+    button:disabled {
+      opacity: .46;
+      cursor: not-allowed;
+      transform: none;
+      filter: grayscale(.25);
+    }
+
+    .game {
+      width: min(1440px, 100%);
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .topbar {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) auto;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .sign {
+      position: relative;
+      min-height: 104px;
+      padding: 18px 22px;
+      border: 4px solid #3a2118;
+      border-radius: 8px;
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, .1), transparent 18%, rgba(255, 255, 255, .12) 36%, transparent 54%),
+        linear-gradient(180deg, #9e673a, #6e3f25);
+      color: #fff2cd;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .sign::before,
+    .sign::after {
+      content: "";
+      position: absolute;
+      top: 12px;
+      bottom: 12px;
+      width: 5px;
+      background: rgba(55, 30, 18, .45);
+      border-radius: 99px;
+    }
+
+    .sign::before {
+      left: 11px;
+    }
+
+    .sign::after {
+      right: 11px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2rem, 5vw, 4rem);
+      line-height: .92;
+      letter-spacing: 0;
+      text-shadow: 0 3px 0 rgba(54, 30, 18, .62);
+    }
+
+    .subtitle {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      color: #ffe9a8;
+      font-weight: 800;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(94px, 1fr));
+      gap: 10px;
+      min-width: min(620px, 100%);
+    }
+
+    .stat {
+      padding: 12px;
+      border: 2px solid rgba(55, 35, 22, .2);
+      border-radius: 8px;
+      background: rgba(255, 250, 239, .82);
+      box-shadow: var(--small-shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .stat span {
+      display: block;
+      font-size: .74rem;
+      color: #72543b;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 3px;
+      font-size: clamp(1.18rem, 2.2vw, 1.8rem);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .side, .main {
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+
+    .panel {
+      border: 2px solid rgba(54, 32, 20, .2);
+      border-radius: 8px;
+      background: rgba(255, 248, 234, .86);
+      box-shadow: var(--small-shadow);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 2px solid rgba(54, 32, 20, .12);
+      background: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(246, 226, 186, .55));
+    }
+
+    .panel h2 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0;
+    }
+
+    .panel-body {
+      padding: 14px;
+    }
+
+    .actions {
+      display: grid;
+      gap: 10px;
+    }
+
+    .action {
+      min-height: 52px;
+      padding: 9px 12px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .action-icon {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border-radius: 7px;
+      background: rgba(255, 249, 226, .18);
+      font-size: 1.15rem;
+    }
+
+    .action small {
+      display: block;
+      color: rgba(255, 250, 241, .82);
+      font-weight: 700;
+    }
+
+    .ghost {
+      color: var(--green-dark);
+      background: linear-gradient(180deg, #fff7e7, #edd7ac);
+      box-shadow: inset 0 1px rgba(255, 255, 255, .6), 0 4px 0 #b98b4d, var(--small-shadow);
+    }
+
+    .ghost small {
+      color: #7d5d3d;
+    }
+
+    .day-box {
+      display: grid;
+      gap: 12px;
+    }
+
+    .meter {
+      height: 15px;
+      border-radius: 99px;
+      background: #e2cda7;
+      border: 2px solid rgba(69, 42, 25, .22);
+      overflow: hidden;
+    }
+
+    .meter > i {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #2c765d, #e4b74c);
+      border-radius: inherit;
+      transition: width .25s ease;
+    }
+
+    .shop-floor {
+      min-height: 260px;
+      position: relative;
+      border-radius: 8px;
+      border: 3px solid #51301d;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(255,255,255,.06) 1px, transparent 1px),
+        linear-gradient(180deg, #b8814a, #7b492b);
+      background-size: 34px 34px, 34px 34px, auto;
+      box-shadow: inset 0 0 0 7px rgba(49, 27, 17, .15);
+      overflow: hidden;
+    }
+
+    .counter {
+      position: absolute;
+      left: 5%;
+      right: 5%;
+      bottom: 20px;
+      height: 82px;
+      border-radius: 8px;
+      border: 3px solid #3e2418;
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, .12), transparent 25%, rgba(255,255,255,.1) 50%, transparent 75%),
+        linear-gradient(180deg, #87502f, #4c2a1b);
+      box-shadow: 0 16px 26px rgba(43, 24, 14, .28);
+    }
+
+    .display-case {
+      position: absolute;
+      left: 9%;
+      right: 9%;
+      bottom: 80px;
+      height: 30px;
+      border-radius: 8px 8px 3px 3px;
+      border: 2px solid rgba(255, 255, 255, .45);
+      background: linear-gradient(180deg, rgba(218, 244, 255, .72), rgba(106, 169, 174, .5));
+    }
+
+    .customer {
+      position: absolute;
+      top: var(--y, 36px);
+      left: var(--x, 10%);
+      width: 82px;
+      text-align: center;
+      animation: walkIn .45s ease both, bob 1.8s ease-in-out infinite;
+      animation-delay: 0s, var(--delay, 0s);
+      transition: left .35s ease, top .35s ease, opacity .25s ease, transform .25s ease;
+    }
+
+    .customer.served {
+      opacity: .35;
+      transform: translateX(30px) scale(.82);
+    }
+
+    .head {
+      width: 42px;
+      height: 42px;
+      margin: 0 auto -4px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #ffd3a0, #c98356);
+      border: 3px solid rgba(48, 28, 18, .25);
+    }
+
+    .body {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto;
+      border-radius: 16px 16px 8px 8px;
+      background: linear-gradient(180deg, #4a789d, #253f5f);
+      border: 3px solid rgba(48, 28, 18, .25);
+    }
+
+    .customer .body { background: var(--shirt, linear-gradient(180deg, #4a789d, #253f5f)); }
+
+    .bubble {
+      position: absolute;
+      left: 52px;
+      top: -12px;
+      min-width: 88px;
+      max-width: 150px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 2px solid rgba(63, 38, 22, .24);
+      background: #fff9ea;
+      box-shadow: var(--small-shadow);
+      font-size: .78rem;
+      font-weight: 900;
+      opacity: .95;
+    }
+
+    .customer-request {
+      display: grid;
+      gap: 10px;
+      min-height: 116px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 2px solid rgba(80, 50, 29, .16);
+      background: rgba(255, 249, 234, .62);
+    }
+
+    .request-card {
+      display: grid;
+      gap: 8px;
+    }
+
+    .request-card h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .request-card p {
+      margin: 0;
+      color: #65482f;
+      font-size: .88rem;
+      line-height: 1.3;
+      font-weight: 750;
+    }
+
+    .offer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(116px, 1fr));
+      gap: 8px;
+    }
+
+    .offer {
+      min-height: 42px;
+      padding: 8px;
+      font-size: .82rem;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px;
+      background: rgba(99, 62, 35, .08);
+      border-bottom: 2px solid rgba(54, 32, 20, .1);
+    }
+
+    .tab {
+      padding: 9px 12px;
+      color: #573923;
+      background: rgba(255, 247, 229, .85);
+      box-shadow: inset 0 1px rgba(255, 255, 255, .7), 0 2px 0 rgba(149, 106, 62, .55);
+    }
+
+    .tab.active {
+      color: #fff8ed;
+      background: linear-gradient(180deg, #8e5633, #60341f);
+      box-shadow: inset 0 1px rgba(255, 255, 255, .24), 0 3px 0 #3f2418;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .pack-grid, .upgrade-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    .pack, .upgrade {
+      min-height: 170px;
+      padding: 14px;
+      border-radius: 8px;
+      border: 2px solid rgba(57, 34, 20, .22);
+      background: linear-gradient(150deg, rgba(255, 255, 255, .64), rgba(239, 215, 170, .78));
+      box-shadow: var(--small-shadow);
+    }
+
+    .pack-art {
+      height: 92px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      border: 3px solid rgba(37, 25, 18, .24);
+      background:
+        linear-gradient(135deg, transparent 0 18%, rgba(255,255,255,.42) 18% 24%, transparent 24% 45%, rgba(255,255,255,.22) 45% 52%, transparent 52%),
+        var(--pack-bg);
+      display: grid;
+      place-items: center;
+      color: #fff8e8;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.5rem;
+      font-weight: 900;
+      text-shadow: 0 2px 0 rgba(0,0,0,.3);
+    }
+
+    .pack h3, .upgrade h3 {
+      margin: 0 0 6px;
+      font-size: 1.02rem;
+    }
+
+    .pack p, .upgrade p {
+      margin: 0 0 12px;
+      color: #6f5238;
+      font-size: .9rem;
+      line-height: 1.32;
+      font-weight: 650;
+    }
+
+    .pack button, .upgrade button {
+      width: 100%;
+      min-height: 42px;
+    }
+
+    .pack-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .stock-pill {
+      display: inline-flex;
+      margin-bottom: 10px;
+      padding: 5px 8px;
+      border-radius: 99px;
+      background: rgba(42, 111, 87, .12);
+      color: #235f4d;
+      font-size: .78rem;
+      font-weight: 950;
+    }
+
+    .binder-toolbar {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .filter {
+      padding: 8px 10px;
+      color: #624126;
+      background: #fff4dc;
+      box-shadow: inset 0 1px rgba(255,255,255,.75), 0 2px 0 rgba(150, 106, 61, .45);
+    }
+
+    .filter.active {
+      color: #fff8e8;
+      background: linear-gradient(180deg, #326e90, #204d6b);
+      box-shadow: inset 0 1px rgba(255,255,255,.25), 0 3px 0 #18374c;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(142px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      position: relative;
+      aspect-ratio: 5 / 7;
+      min-height: 204px;
+      padding: 8px;
+      border-radius: 8px;
+      background: var(--frame);
+      box-shadow: 0 12px 20px rgba(38, 22, 13, .22);
+      border: 2px solid rgba(30, 19, 14, .42);
+      overflow: hidden;
+      transform-style: preserve-3d;
+    }
+
+    .card.foil::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: linear-gradient(115deg, transparent 22%, rgba(255,255,255,.44) 36%, rgba(132, 219, 255, .28) 47%, transparent 62%);
+      transform: rotate(12deg);
+      animation: shine 3.8s linear infinite;
+      pointer-events: none;
+      mix-blend-mode: screen;
+    }
+
+    .card.full-art .card-inner,
+    .card.alt-art .card-inner,
+    .card.showcase .card-inner,
+    .card.secret-rare .card-inner {
+      grid-template-rows: auto 1.42fr auto;
+      background: linear-gradient(180deg, rgba(255, 255, 255, .42), rgba(255, 242, 196, .18)), var(--art);
+    }
+
+    .card.full-art .art,
+    .card.alt-art .art,
+    .card.showcase .art,
+    .card.secret-rare .art {
+      min-height: 112px;
+      border-color: rgba(255, 255, 255, .58);
+      box-shadow: inset 0 0 24px rgba(255, 255, 255, .24);
+    }
+
+    .card.alt-art {
+      transform: rotate(-.6deg);
+      box-shadow: 0 16px 28px rgba(38, 22, 13, .28), 0 0 0 2px rgba(255, 250, 210, .36);
+    }
+
+    .card.secret-rare {
+      box-shadow: 0 18px 34px rgba(38, 22, 13, .3), 0 0 22px rgba(244, 196, 75, .55);
+    }
+
+    .card.secret-rare::after,
+    .card.alt-art::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(115deg, transparent 0 24%, rgba(255,255,255,.42) 28%, transparent 34% 58%, rgba(255,255,255,.22) 64%, transparent 72%),
+        repeating-linear-gradient(90deg, transparent 0 16px, rgba(255,255,255,.12) 17px 18px);
+      mix-blend-mode: screen;
+      opacity: .72;
+      pointer-events: none;
+    }
+
+    .card-inner {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 6px;
+      border-radius: 6px;
+      padding: 7px;
+      background: linear-gradient(180deg, rgba(255, 251, 234, .93), rgba(241, 221, 179, .92));
+      border: 1px solid rgba(68, 42, 23, .26);
+    }
+
+    .card-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 5px;
+      align-items: center;
+      font-weight: 950;
+      font-size: .78rem;
+      line-height: 1.05;
+    }
+
+    .pip {
+      flex: 0 0 auto;
+      min-width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff6df;
+      background: var(--accent);
+      border: 2px solid rgba(65, 39, 20, .25);
+      font-size: .78rem;
+    }
+
+    .art {
+      position: relative;
+      border-radius: 5px;
+      border: 2px solid rgba(48, 31, 20, .28);
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(255,255,255,.68), transparent 0 16%, transparent),
+        var(--art);
+      min-height: 78px;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .scene svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .sigil {
+      position: absolute;
+      inset: 12%;
+      opacity: .95;
+      filter: drop-shadow(0 5px 4px rgba(0,0,0,.24));
+    }
+
+    .sigil svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .rules {
+      display: grid;
+      gap: 4px;
+      align-content: end;
+      min-height: 50px;
+      color: #523922;
+      font-size: .67rem;
+      line-height: 1.15;
+      font-weight: 800;
+    }
+
+    .rarity {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: .65rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      font-weight: 950;
+    }
+
+    .sell-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .sell {
+      min-width: 52px;
+      min-height: 31px;
+      padding: 5px 8px;
+      font-size: .76rem;
+      background: linear-gradient(180deg, #b85a43, #813628);
+      box-shadow: inset 0 1px rgba(255,255,255,.24), 0 3px 0 #58241b;
+    }
+
+    .qty {
+      color: #76553a;
+      font-size: .72rem;
+      font-weight: 950;
+    }
+
+    .pack-stage {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      padding: 20px;
+      background: rgba(28, 18, 12, .74);
+      backdrop-filter: blur(8px);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pack-stage.open {
+      display: flex;
+    }
+
+    .pack-stage.opening .booster {
+      animation: packRip .9s cubic-bezier(.2, .9, .25, 1) forwards;
+    }
+
+    .pack-stage.opening .pack-flash {
+      animation: flashPop .9s ease forwards;
+    }
+
+    .reveal-box {
+      width: min(920px, 96vw);
+      border-radius: 8px;
+      border: 3px solid rgba(255, 233, 179, .65);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 225, 126, .38), transparent 26rem),
+        linear-gradient(180deg, #3f2519, #1e1510);
+      color: #fff1cc;
+      padding: 18px;
+      box-shadow: 0 24px 70px rgba(0,0,0,.45);
+    }
+
+    .reveal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .reveal-header h2 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .reveals {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(138px, 1fr));
+      gap: 12px;
+    }
+
+    .booster-wrap {
+      position: relative;
+      min-height: 190px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+    }
+
+    .booster {
+      width: 142px;
+      height: 190px;
+      border-radius: 8px;
+      border: 4px solid rgba(255, 237, 184, .8);
+      background:
+        linear-gradient(135deg, transparent 0 18%, rgba(255,255,255,.42) 19% 25%, transparent 26%),
+        var(--pack-bg, linear-gradient(135deg, #315f7c, #b88935));
+      box-shadow: 0 22px 42px rgba(0,0,0,.35);
+      display: grid;
+      place-items: center;
+      color: #fff7dc;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.35rem;
+      font-weight: 950;
+      text-align: center;
+      text-shadow: 0 2px rgba(0,0,0,.35);
+      transform-origin: center top;
+    }
+
+    .pack-flash {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #fff4b8;
+      opacity: 0;
+      box-shadow: 0 0 40px 24px rgba(255, 221, 105, .5);
+    }
+
+    .reveals .card {
+      animation: flipIn .55s ease backwards;
+    }
+
+    .log {
+      display: grid;
+      gap: 9px;
+      max-height: 220px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .log-line {
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: rgba(255, 246, 225, .75);
+      border: 1px solid rgba(73, 47, 26, .12);
+      color: #5a402b;
+      font-size: .86rem;
+      line-height: 1.25;
+      font-weight: 750;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 30;
+      display: grid;
+      gap: 8px;
+      width: min(340px, calc(100vw - 36px));
+      pointer-events: none;
+    }
+
+    .toast p {
+      margin: 0;
+      padding: 11px 13px;
+      border-radius: 8px;
+      background: rgba(42, 29, 21, .92);
+      color: #fff3d6;
+      box-shadow: var(--shadow);
+      font-weight: 850;
+      animation: toastIn .3s ease;
+    }
+
+    .empty {
+      padding: 24px;
+      border-radius: 8px;
+      border: 2px dashed rgba(80, 50, 29, .24);
+      text-align: center;
+      color: #72543b;
+      font-weight: 850;
+      background: rgba(255, 255, 255, .32);
+    }
+
+    .small {
+      color: #7a5a3f;
+      font-size: .86rem;
+      font-weight: 800;
+    }
+
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes walkIn {
+      from { opacity: 0; transform: translateX(-24px) scale(.92); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes shine {
+      0% { transform: translateX(-45%) rotate(12deg); }
+      100% { transform: translateX(45%) rotate(12deg); }
+    }
+
+    @keyframes flipIn {
+      from {
+        opacity: 0;
+        transform: translateY(18px) rotateY(72deg) scale(.94);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    @keyframes packRip {
+      0% { transform: translateY(0) rotate(0) scale(1); opacity: 1; }
+      40% { transform: translateY(-16px) rotate(-6deg) scale(1.06); }
+      72% { transform: translateY(-42px) rotate(12deg) scale(.92); opacity: .95; }
+      100% { transform: translateY(-78px) rotate(22deg) scale(.65); opacity: 0; }
+    }
+
+    @keyframes flashPop {
+      0% { opacity: 0; transform: scale(.2); }
+      45% { opacity: .95; transform: scale(7); }
+      100% { opacity: 0; transform: scale(11); }
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
+
+    @media (max-width: 980px) {
+      .game {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        min-width: 0;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .game {
+        padding: 10px;
+        gap: 12px;
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .cards {
+        grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      }
+
+      .customer {
+        transform: scale(.82);
+      }
+
+      .bubble {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="game">
+    <section class="topbar">
+      <div class="sign">
+        <h1>Foil & Fortune</h1>
+        <div class="subtitle">
+          <span>Neighborhood TCG Cardshop</span>
+          <span id="statusLine">Fresh sleeves, dusty register</span>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>Cash</span><strong id="cash">$0</strong></div>
+        <div class="stat"><span>Reputation</span><strong id="rep">0</strong></div>
+        <div class="stat"><span>Day</span><strong id="day">1</strong></div>
+        <div class="stat"><span>Collection</span><strong id="collection">0</strong></div>
+        <div class="stat"><span>Sealed Stock</span><strong id="stockCount">0</strong></div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Shop Floor</h2>
+          <span class="small" id="customerMood">Quiet morning</span>
+        </div>
+        <div class="panel-body">
+          <div class="shop-floor" id="shopFloor" aria-label="Animated cardshop floor">
+            <div class="display-case"></div>
+            <div class="counter"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Today</h2>
+          <span class="small" id="clockText">10:00 AM</span>
+        </div>
+        <div class="panel-body day-box">
+          <div class="meter" aria-label="Day progress"><i id="dayMeter"></i></div>
+          <div class="actions">
+            <button class="action" id="serveBtn">
+              <span class="action-icon">◆</span>
+              <span>Call Next Customer<small>Pick what to offer from stock or binder</small></span>
+              <b id="serveHint">+$</b>
+            </button>
+            <button class="action ghost" id="organizeBtn">
+              <span class="action-icon">★</span>
+              <span>Organize Binder<small>Improve sales for rare cards</small></span>
+              <b>+Rep</b>
+            </button>
+            <button class="action ghost" id="eventBtn">
+              <span class="action-icon">✦</span>
+              <span>Host Mini Event<small>Costs cash, brings fans tomorrow</small></span>
+              <b id="eventCost">$60</b>
+            </button>
+            <button class="action" id="endDayBtn">
+              <span class="action-icon">☾</span>
+              <span>Close Shop<small>Restock customers for a new day</small></span>
+              <b>Next</b>
+            </button>
+          </div>
+          <div class="customer-request" id="customerRequest"></div>
+        </div>
+      </section>
+    </aside>
+
+    <section class="main panel">
+      <nav class="tabs" aria-label="Game sections">
+        <button class="tab active" data-tab="packs">Packs</button>
+        <button class="tab" data-tab="binder">Binder</button>
+        <button class="tab" data-tab="upgrades">Upgrades</button>
+        <button class="tab" data-tab="ledger">Ledger</button>
+      </nav>
+
+      <div class="panel-body">
+        <section class="view active" id="packsView">
+          <div class="pack-grid" id="packGrid"></div>
+        </section>
+
+        <section class="view" id="binderView">
+          <div class="binder-toolbar">
+            <div class="filters" id="filters"></div>
+            <button class="ghost" id="sellDupesBtn">Sell Duplicate Commons</button>
+          </div>
+          <div class="cards" id="binderCards"></div>
+        </section>
+
+        <section class="view" id="upgradesView">
+          <div class="upgrade-grid" id="upgradeGrid"></div>
+        </section>
+
+        <section class="view" id="ledgerView">
+          <div class="log" id="log"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <div class="pack-stage" id="packStage" role="dialog" aria-modal="true" aria-label="Pack opening">
+    <div class="reveal-box">
+      <div class="reveal-header">
+        <h2 id="revealTitle">Pack Opened</h2>
+        <button id="closeReveal">Add to Binder</button>
+      </div>
+      <div class="booster-wrap" id="boosterWrap">
+        <div class="pack-flash"></div>
+        <div class="booster" id="boosterArt">Pack</div>
+      </div>
+      <div class="reveals" id="reveals"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const rarities = {
+      Common: { weight: 62, mult: 1, color: "#5f6b5b", star: "C" },
+      Uncommon: { weight: 25, mult: 2.2, color: "#2e7f68", star: "U" },
+      Rare: { weight: 10, mult: 5.5, color: "#316c9f", star: "R" },
+      Mythic: { weight: 2.6, mult: 13, color: "#8d4ca1", star: "M" },
+      "Ghost Foil": { weight: .4, mult: 42, color: "#b88424", star: "G" }
+    };
+
+    const treatments = {
+      Standard: { mult: 1, label: "Standard", className: "" },
+      Holo: { mult: 1.45, label: "Holo", className: "foil" },
+      "Full Art": { mult: 2.2, label: "Full Art", className: "full-art foil" },
+      "Alt Art": { mult: 3.5, label: "Alt Art", className: "alt-art foil" },
+      Showcase: { mult: 4.8, label: "Showcase", className: "showcase foil" },
+      "Secret Rare": { mult: 8, label: "Secret Rare", className: "secret-rare foil" }
+    };
+
+    const elements = [
+      { name: "Ember", icon: "▲", colors: ["#f2b36a", "#b84232"], shapes: "flame" },
+      { name: "Tide", icon: "●", colors: ["#8fd0d8", "#216d9f"], shapes: "wave" },
+      { name: "Root", icon: "◆", colors: ["#b8cc74", "#2d7a55"], shapes: "leaf" },
+      { name: "Gloom", icon: "✦", colors: ["#b08ac8", "#533172"], shapes: "moon" },
+      { name: "Spark", icon: "✚", colors: ["#f5d95c", "#d66f2d"], shapes: "bolt" }
+    ];
+
+    const namesA = ["Amber", "Velvet", "Iron", "Moonlit", "Paper", "Ruby", "Hollow", "Brass", "Silver", "Tiny", "Ancient", "Neon"];
+    const namesB = ["Wyrm", "Archivist", "Knight", "Fox", "Colossus", "Mermaid", "Oracle", "Gremlin", "Phoenix", "Djinn", "Gardener", "Comet"];
+    const ruleLines = [
+      "When played, charm one collector.",
+      "Foil edge catches every table light.",
+      "Trades up well on rainy Saturdays.",
+      "Sleeved copies smell like fresh ink.",
+      "A local favorite with combo dreams.",
+      "Looks illegal, somehow is not.",
+      "Every binder page wants one."
+    ];
+
+    const packs = [
+      {
+        id: "starter",
+        name: "Corner Store Draft",
+        cost: 18,
+        count: 5,
+        bg: "linear-gradient(135deg, #355b50, #c8932e)",
+        note: "Cheap packs with steady commons and a rare chance.",
+        bonus: { Common: 1.2, Uncommon: 1, Rare: .85, Mythic: .6, "Ghost Foil": .2 }
+      },
+      {
+        id: "premium",
+        name: "Midnight Foil Box",
+        cost: 55,
+        count: 6,
+        bg: "linear-gradient(135deg, #1f3249, #7b4fa3 52%, #d4a643)",
+        note: "Better rare odds, fancy treatments, louder wrappers.",
+        bonus: { Common: .7, Uncommon: 1.1, Rare: 1.7, Mythic: 1.35, "Ghost Foil": 1.4 }
+      },
+      {
+        id: "vintage",
+        name: "Estate Sale Mystery",
+        cost: 120,
+        count: 7,
+        bg: "linear-gradient(135deg, #5c3927, #b94e3b 50%, #f1cc73)",
+        note: "Risky old stock. Customers crowd around when you crack it.",
+        bonus: { Common: .5, Uncommon: .85, Rare: 2.1, Mythic: 2.4, "Ghost Foil": 3.3 }
+      }
+    ];
+
+    const upgrades = [
+      {
+        id: "sleeves",
+        name: "Premium Sleeves",
+        base: 75,
+        max: 5,
+        effect: "Singles sell for 12% more per level.",
+        apply: state => 1 + state.upgrades.sleeves * .12
+      },
+      {
+        id: "tables",
+        name: "Play Tables",
+        base: 110,
+        max: 5,
+        effect: "More customers arrive each day.",
+        apply: state => state.upgrades.tables
+      },
+      {
+        id: "lights",
+        name: "Foil Display Lights",
+        base: 160,
+        max: 4,
+        effect: "Rare and better cards gain extra showcase value.",
+        apply: state => state.upgrades.lights
+      },
+      {
+        id: "counter",
+        name: "Glass Counter",
+        base: 260,
+        max: 3,
+        effect: "Events are stronger and reputation grows faster.",
+        apply: state => state.upgrades.counter
+      }
+    ];
+
+    const state = {
+      cash: 150,
+      rep: 1,
+      day: 1,
+      time: 0,
+      customers: 6,
+      binderBoost: 1,
+      eventBooked: false,
+      stock: {},
+      queue: [],
+      activeCustomer: null,
+      servedToday: 0,
+      cards: {},
+      log: []
+    };
+
+    state.upgrades = Object.fromEntries(upgrades.map(upgrade => [upgrade.id, 0]));
+    state.stock = Object.fromEntries(packs.map(pack => [pack.id, 0]));
+
+    let activeFilter = "All";
+    let lastReveal = [];
+
+    const $ = selector => document.querySelector(selector);
+    const $$ = selector => Array.from(document.querySelectorAll(selector));
+
+    function money(value) {
+      return "$" + Math.floor(value).toLocaleString();
+    }
+
+    function save() {
+      localStorage.setItem("foilFortuneSave", JSON.stringify(state));
+    }
+
+    function load() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("foilFortuneSave"));
+        if (!saved) return;
+        Object.assign(state, saved);
+        state.upgrades = { ...Object.fromEntries(upgrades.map(upgrade => [upgrade.id, 0])), ...(saved.upgrades || {}) };
+        state.stock = { ...Object.fromEntries(packs.map(pack => [pack.id, 0])), ...(saved.stock || {}) };
+        state.queue = saved.queue || [];
+        state.activeCustomer = saved.activeCustomer || null;
+        state.servedToday = saved.servedToday || 0;
+        state.cards = saved.cards || {};
+        state.log = saved.log || [];
+      } catch {
+        localStorage.removeItem("foilFortuneSave");
+      }
+    }
+
+    function addLog(text) {
+      state.log.unshift(text);
+      state.log = state.log.slice(0, 26);
+    }
+
+    function toast(text) {
+      const wrap = $("#toast");
+      const note = document.createElement("p");
+      note.textContent = text;
+      wrap.appendChild(note);
+      setTimeout(() => note.remove(), 2800);
+    }
+
+    function rarityPool(pack) {
+      return Object.entries(rarities).map(([name, data]) => ({
+        name,
+        score: data.weight * (pack.bonus[name] || 1) * (1 + state.rep * .006)
+      }));
+    }
+
+    function pickRarity(pack) {
+      const pool = rarityPool(pack);
+      const total = pool.reduce((sum, item) => sum + item.score, 0);
+      let roll = Math.random() * total;
+      for (const item of pool) {
+        roll -= item.score;
+        if (roll <= 0) return item.name;
+      }
+      return "Common";
+    }
+
+    function cardId(card) {
+      return [card.name, card.rarity, card.element.name, card.treatment || (card.foil ? "Holo" : "Standard")].join("|");
+    }
+
+    function pickTreatment(rarity, pack) {
+      const lightBonus = state.upgrades.lights * .018;
+      const roll = Math.random();
+      if (rarity === "Ghost Foil") return roll < .35 ? "Secret Rare" : "Showcase";
+      if (rarity === "Mythic") {
+        if (roll < .06 + lightBonus + (pack.id === "vintage" ? .05 : 0)) return "Secret Rare";
+        if (roll < .18 + lightBonus) return "Alt Art";
+        if (roll < .42 + lightBonus) return "Full Art";
+        return "Holo";
+      }
+      if (rarity === "Rare") {
+        if (roll < .035 + lightBonus) return "Alt Art";
+        if (roll < .16 + lightBonus) return "Full Art";
+        if (roll < .46 + lightBonus) return "Holo";
+      }
+      if (rarity === "Uncommon" && roll < .12 + lightBonus) return "Holo";
+      return "Standard";
+    }
+
+    function generateCard(pack) {
+      const rarity = pickRarity(pack);
+      const element = elements[Math.floor(Math.random() * elements.length)];
+      const name = `${namesA[Math.floor(Math.random() * namesA.length)]} ${namesB[Math.floor(Math.random() * namesB.length)]}`;
+      const base = 3 + Math.floor(Math.random() * 8);
+      const treatment = pickTreatment(rarity, pack);
+      const foil = treatment !== "Standard";
+      const value = Math.round((base * rarities[rarity].mult + Math.random() * 5) * treatments[treatment].mult);
+      return {
+        id: "",
+        name,
+        rarity,
+        element,
+        value,
+        foil,
+        treatment,
+        line: ruleLines[Math.floor(Math.random() * ruleLines.length)],
+        seed: Math.floor(Math.random() * 999999)
+      };
+    }
+
+    function addCard(card) {
+      card.id = cardId(card);
+      if (!state.cards[card.id]) state.cards[card.id] = { ...card, qty: 0 };
+      state.cards[card.id].qty += 1;
+    }
+
+    function cardValue(card) {
+      const sleeve = 1 + state.upgrades.sleeves * .12;
+      const light = ["Rare", "Mythic", "Ghost Foil"].includes(card.rarity) ? 1 + state.upgrades.lights * .1 : 1;
+      return Math.round(card.value * sleeve * light * state.binderBoost);
+    }
+
+    function openPack(pack) {
+      if ((state.stock[pack.id] || 0) <= 0) {
+        toast("No sealed stock left. Buy a pack for the shelf first.");
+        return;
+      }
+      state.stock[pack.id] -= 1;
+      state.time = Math.min(100, state.time + 8);
+      const cards = Array.from({ length: pack.count }, () => generateCard(pack));
+      cards.forEach(addCard);
+      lastReveal = cards;
+      const best = cards.reduce((top, card) => cardValue(card) > cardValue(top) ? card : top, cards[0]);
+      addLog(`Opened ${pack.name} and pulled ${best.treatment} ${best.rarity} ${best.name} worth ${money(cardValue(best))}.`);
+      showReveal(pack, cards);
+      update();
+    }
+
+    function buyPackStock(pack) {
+      if (state.cash < pack.cost) {
+        toast("Not enough cash to buy that sealed stock.");
+        return;
+      }
+      state.cash -= pack.cost;
+      state.stock[pack.id] = (state.stock[pack.id] || 0) + 1;
+      state.time = Math.min(100, state.time + 3);
+      addLog(`Bought one ${pack.name} for the shelf.`);
+      toast(`${pack.name} added to sealed stock.`);
+      update();
+    }
+
+    function showReveal(pack, cards) {
+      $("#revealTitle").textContent = `Ripping ${pack.name}`;
+      $("#boosterArt").textContent = pack.name.split(" ").slice(0, 2).join(" ");
+      $("#boosterArt").style.setProperty("--pack-bg", pack.bg);
+      $("#reveals").innerHTML = cards.map((card, index) => cardHTML(card, false, index + 8)).join("");
+      $("#packStage").classList.add("open", "opening");
+      setTimeout(() => $("#packStage").classList.remove("opening"), 1050);
+    }
+
+    function sellCard(id) {
+      const card = state.cards[id];
+      if (!card || card.qty <= 0) return;
+      const value = cardValue(card);
+      state.cash += value;
+      card.qty -= 1;
+      if (card.qty <= 0) delete state.cards[id];
+      state.rep += ["Rare", "Mythic", "Ghost Foil"].includes(card.rarity) ? 1 : 0;
+      state.time = Math.min(100, state.time + 4);
+      addLog(`Sold ${card.name} for ${money(value)}.`);
+      toast(`Sold ${card.name} for ${money(value)}.`);
+      update();
+    }
+
+    function sellDuplicateCommons() {
+      let total = 0;
+      let count = 0;
+      Object.values(state.cards).forEach(card => {
+        if (card.rarity !== "Common" || card.qty <= 1) return;
+        const sellQty = card.qty - 1;
+        total += sellQty * Math.max(1, Math.floor(cardValue(card) * .72));
+        count += sellQty;
+        card.qty = 1;
+      });
+      state.cash += total;
+      if (count) {
+        addLog(`Moved ${count} duplicate commons through the bulk box for ${money(total)}.`);
+        toast(`Bulk box paid ${money(total)}.`);
+      } else {
+        toast("No duplicate commons to bulk out.");
+      }
+      update();
+    }
+
+    function generateCustomer(index = 0) {
+      const names = ["Mara", "Theo", "Jules", "Sam", "Nia", "Cal", "Rin", "Bea", "Owen", "Ivy"];
+      const wants = ["pack", "rarity", "element", "treatment"];
+      const want = wants[Math.floor(Math.random() * wants.length)];
+      const pack = packs[Math.floor(Math.random() * packs.length)];
+      const element = elements[Math.floor(Math.random() * elements.length)];
+      const rareAsk = Math.random() < .62 ? "Rare" : (Math.random() < .72 ? "Mythic" : "Ghost Foil");
+      const treatmentAsk = Math.random() < .6 ? "Full Art" : (Math.random() < .75 ? "Alt Art" : "Secret Rare");
+      const shirts = [
+        "linear-gradient(180deg, #4a789d, #253f5f)",
+        "linear-gradient(180deg, #a64e61, #5d2934)",
+        "linear-gradient(180deg, #5a8d58, #315532)",
+        "linear-gradient(180deg, #b9823d, #71471f)",
+        "linear-gradient(180deg, #72549b, #3a2b57)"
+      ];
+      return {
+        id: Date.now() + "-" + Math.random().toString(16).slice(2),
+        name: names[Math.floor(Math.random() * names.length)],
+        want,
+        packId: pack.id,
+        rarity: rareAsk,
+        element: element.name,
+        treatment: treatmentAsk,
+        patience: 2 + Math.floor(Math.random() * 3) + Math.floor(state.rep / 12),
+        x: 8 + ((index * 24 + Math.floor(Math.random() * 10)) % 72),
+        y: 26 + Math.floor(Math.random() * 58),
+        shirt: shirts[Math.floor(Math.random() * shirts.length)]
+      };
+    }
+
+    function describeCustomer(customer) {
+      if (!customer) return "No one is at the counter.";
+      if (customer.want === "pack") return `wants a sealed ${packById(customer.packId).name}.`;
+      if (customer.want === "element") return `is hunting for any ${customer.element} card.`;
+      if (customer.want === "treatment") return `asked for a ${customer.treatment} card.`;
+      return `needs a ${customer.rarity} or better single.`;
+    }
+
+    function packById(id) {
+      return packs.find(pack => pack.id === id) || packs[0];
+    }
+
+    function callNextCustomer() {
+      if (state.activeCustomer) {
+        toast("Finish with the current customer first.");
+        return;
+      }
+      if (!state.queue.length) {
+        toast("No customers waiting. Close up or host an event.");
+        return;
+      }
+      state.activeCustomer = state.queue.shift();
+      toast(`${state.activeCustomer.name} steps up to the counter.`);
+      update();
+    }
+
+    function matchingCards(customer) {
+      const cards = Object.values(state.cards);
+      if (!customer) return [];
+      return cards.filter(card => {
+        if (customer.want === "element") return card.element.name === customer.element;
+        if (customer.want === "treatment") return card.treatment === customer.treatment;
+        if (customer.want === "rarity") {
+          const order = Object.keys(rarities);
+          return order.indexOf(card.rarity) >= order.indexOf(customer.rarity);
+        }
+        return false;
+      }).sort((a, b) => cardValue(a) - cardValue(b));
+    }
+
+    function sellToCustomer(kind, id = "") {
+      const customer = state.activeCustomer;
+      if (!customer) {
+        toast("Call a customer to the counter first.");
+        return;
+      }
+      let earned = 0;
+      let text = "";
+      if (kind === "pack") {
+        const pack = packById(id || customer.packId);
+        if ((state.stock[pack.id] || 0) <= 0) {
+          toast("That pack is out of stock.");
+          customer.patience -= 1;
+          if (customer.patience <= 0) passCustomer();
+          update();
+          return;
+        }
+        state.stock[pack.id] -= 1;
+        earned = Math.round(pack.cost * (1.55 + state.rep * .01));
+        text = `${customer.name} bought ${pack.name}`;
+      } else if (kind === "single") {
+        const card = state.cards[id] || matchingCards(customer)[0];
+        if (!card) {
+          toast("No matching single in the binder.");
+          customer.patience -= 1;
+          if (customer.patience <= 0) passCustomer();
+          update();
+          return;
+        }
+        earned = Math.round(cardValue(card) * (1.15 + Math.min(.35, state.rep * .01)));
+        card.qty -= 1;
+        if (card.qty <= 0) delete state.cards[card.id];
+        text = `${customer.name} bought ${card.treatment} ${card.name}`;
+      } else {
+        earned = 6 + Math.floor(Math.random() * 12);
+        text = `${customer.name} grabbed sleeves and snacks`;
+      }
+      state.cash += earned;
+      state.rep += kind === "snack" ? 0 : 1;
+      state.servedToday += 1;
+      state.customers = Math.max(0, state.customers - 1);
+      state.activeCustomer = null;
+      state.time = Math.min(100, state.time + 10);
+      addLog(`${text} for ${money(earned)}.`);
+      toast(`${money(earned)} sale.`);
+      update();
+    }
+
+    function passCustomer() {
+      if (!state.activeCustomer) return;
+      addLog(`${state.activeCustomer.name} left without buying.`);
+      state.rep = Math.max(0, state.rep - 1);
+      state.customers = Math.max(0, state.customers - 1);
+      state.activeCustomer = null;
+      state.time = Math.min(100, state.time + 6);
+      update();
+    }
+
+    function organizeBinder() {
+      state.binderBoost = Math.min(1.65, state.binderBoost + .08);
+      state.rep += 1 + state.upgrades.counter;
+      state.time = Math.min(100, state.time + 10);
+      addLog("Repriced the showcase and made the binder easier to browse.");
+      toast("Binder looks sharper. Singles are worth more today.");
+      update();
+    }
+
+    function hostEvent() {
+      const cost = eventCost();
+      if (state.cash < cost) {
+        toast("Not enough cash to host tonight.");
+        return;
+      }
+      if (state.eventBooked) {
+        toast("An event is already booked for tomorrow.");
+        return;
+      }
+      state.cash -= cost;
+      state.eventBooked = true;
+      state.rep += 2 + state.upgrades.counter;
+      state.time = Math.min(100, state.time + 14);
+      addLog(`Posted flyers and prize support for ${money(cost)}. Tomorrow should be busy.`);
+      toast("Event booked for tomorrow.");
+      update();
+    }
+
+    function eventCost() {
+      return 60 + state.upgrades.tables * 18 + state.upgrades.counter * 25;
+    }
+
+    function endDay() {
+      const rent = 18 + state.day * 2;
+      const eventBonus = state.eventBooked ? 6 + state.upgrades.counter * 2 : 0;
+      state.cash -= rent;
+      state.day += 1;
+      state.time = 0;
+      state.customers = 6 + state.upgrades.tables * 2 + Math.floor(state.rep / 5) + eventBonus;
+      state.servedToday = 0;
+      state.activeCustomer = null;
+      state.queue = Array.from({ length: state.customers }, (_, index) => generateCustomer(index));
+      state.binderBoost = 1;
+      state.eventBooked = false;
+      if (state.cash < 0) {
+        state.rep = Math.max(0, state.rep - 2);
+        addLog(`Rent hit hard: ${money(rent)}. Reputation dipped while you looked for change.`);
+      } else {
+        addLog(`Closed the register and paid ${money(rent)} rent.`);
+      }
+      update();
+    }
+
+    function buyUpgrade(id) {
+      const upgrade = upgrades.find(item => item.id === id);
+      const level = state.upgrades[id];
+      if (level >= upgrade.max) return;
+      const price = upgradeCost(upgrade);
+      if (state.cash < price) {
+        toast("The till cannot cover that upgrade yet.");
+        return;
+      }
+      state.cash -= price;
+      state.upgrades[id] += 1;
+      state.rep += 1;
+      addLog(`Installed ${upgrade.name} level ${state.upgrades[id]}.`);
+      toast(`${upgrade.name} upgraded.`);
+      update();
+    }
+
+    function upgradeCost(upgrade) {
+      return Math.round(upgrade.base * Math.pow(1.75, state.upgrades[upgrade.id]));
+    }
+
+    function sigilSVG(shape, color) {
+      const fill = color || "#ffffff";
+      const paths = {
+        flame: `<path d="M50 8 C72 30 56 40 76 58 C91 77 76 96 50 96 C25 96 10 80 20 59 C28 42 43 36 50 8Z" fill="${fill}"/><path d="M49 43 C59 56 55 63 64 72 C69 81 61 89 49 89 C37 89 30 81 35 71 C39 62 46 57 49 43Z" fill="#fff4c2" opacity=".72"/>`,
+        wave: `<path d="M7 62 C21 34 47 26 68 43 C80 53 87 51 96 42 C94 72 72 91 45 88 C25 86 9 76 7 62Z" fill="${fill}"/><path d="M20 62 C37 52 49 52 62 62 C71 69 80 68 88 59 C82 80 61 86 43 78 C34 75 26 69 20 62Z" fill="#e9fbff" opacity=".7"/>`,
+        leaf: `<path d="M88 14 C50 13 18 31 15 68 C33 92 70 85 85 55 C94 38 91 24 88 14Z" fill="${fill}"/><path d="M24 75 C43 57 59 42 83 19" stroke="#f7ffe1" stroke-width="7" stroke-linecap="round" opacity=".72"/>`,
+        moon: `<path d="M69 10 C50 17 37 35 37 56 C37 75 50 90 68 96 C35 98 10 74 10 50 C10 26 35 3 69 10Z" fill="${fill}"/><circle cx="73" cy="35" r="7" fill="#f9e7ff" opacity=".7"/><circle cx="67" cy="68" r="5" fill="#f9e7ff" opacity=".7"/>`,
+        bolt: `<path d="M59 5 L20 57 L48 57 L38 96 L82 41 L53 41 Z" fill="${fill}"/><path d="M58 17 L35 50 L56 50 L51 72 L72 46 L50 46 Z" fill="#fff8bd" opacity=".65"/>`
+      };
+      return `<svg viewBox="0 0 100 100" aria-hidden="true">${paths[shape]}</svg>`;
+    }
+
+    function sceneSVG(card, c1, c2) {
+      const seed = card.seed || 1;
+      const moonX = 18 + (seed % 52);
+      const peak = 32 + (seed % 18);
+      const creature = sigilSVG(card.element.shapes, c1).replace("<svg viewBox=\"0 0 100 100\" aria-hidden=\"true\">", "").replace("</svg>", "");
+      const full = ["Full Art", "Alt Art", "Showcase", "Secret Rare"].includes(card.treatment);
+      const clouds = full
+        ? `<path d="M-5 35 C20 20 38 42 56 28 C78 12 102 28 108 39 L108 0 L-5 0Z" fill="rgba(255,255,255,.28)"/>`
+        : "";
+      const city = card.treatment === "Alt Art" || card.treatment === "Secret Rare"
+        ? `<path d="M0 82 L0 64 L8 64 L8 54 L17 54 L17 70 L27 70 L27 48 L39 48 L39 69 L50 69 L50 58 L61 58 L61 76 L71 76 L71 52 L82 52 L82 68 L95 68 L95 82Z" fill="rgba(30,24,35,.48)"/>`
+        : `<path d="M0 82 L18 ${peak + 24} L33 76 L54 ${peak} L75 78 L100 48 L100 100 L0 100Z" fill="rgba(28,31,30,.38)"/>`;
+      return `
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <defs>
+            <linearGradient id="g${seed}" x1="0" x2="1" y1="0" y2="1">
+              <stop stop-color="${c1}" offset="0"/>
+              <stop stop-color="${c2}" offset="1"/>
+            </linearGradient>
+            <radialGradient id="r${seed}" cx=".35" cy=".2" r=".7">
+              <stop stop-color="rgba(255,255,255,.9)" offset="0"/>
+              <stop stop-color="rgba(255,255,255,0)" offset="1"/>
+            </radialGradient>
+          </defs>
+          <rect width="100" height="100" fill="url(#g${seed})"/>
+          <rect width="100" height="100" fill="url(#r${seed})"/>
+          ${clouds}
+          <circle cx="${moonX}" cy="22" r="${full ? 13 : 8}" fill="rgba(255,248,198,.78)"/>
+          ${city}
+          <g transform="translate(${full ? 16 : 25} ${full ? 15 : 24}) scale(${full ? .7 : .5})">
+            ${creature}
+          </g>
+          <path d="M0 92 C24 82 34 96 55 87 C73 79 81 90 100 80 L100 100 L0 100Z" fill="rgba(255,255,255,.18)"/>
+        </svg>`;
+    }
+
+    function cardHTML(card, withSell = true, delay = 0) {
+      const rarity = rarities[card.rarity];
+      const [c1, c2] = card.element.colors;
+      const treatment = treatments[card.treatment || (card.foil ? "Holo" : "Standard")] || treatments.Standard;
+      const foilClass = treatment.className ? ` ${treatment.className}` : "";
+      const frame = card.rarity === "Ghost Foil"
+        ? "linear-gradient(135deg, #f7e4a4, #9dd7e1 35%, #cfa0e6 63%, #f8d37b)"
+        : `linear-gradient(135deg, ${rarity.color}, ${c1} 58%, ${c2})`;
+      const art = card.treatment === "Secret Rare"
+        ? `linear-gradient(135deg, #f8e7a0, ${c1} 42%, #97e2e4 68%, ${c2})`
+        : card.treatment === "Alt Art"
+          ? `linear-gradient(145deg, ${c2}, #161b2c 44%, ${c1})`
+          : `linear-gradient(145deg, ${c1}, ${c2})`;
+      const style = `--frame:${frame};--accent:${rarity.color};--art:${art};animation-delay:${delay * 80}ms`;
+      const sell = withSell ? `<button class="sell" data-sell="${card.id}">${money(cardValue(card))}</button>` : "";
+      return `
+        <article class="card${foilClass}" style="${style}">
+          <div class="card-inner">
+            <div class="card-title"><span>${card.name}</span><span class="pip">${card.element.icon}</span></div>
+            <div class="art">
+              <div class="scene">${sceneSVG(card, c1, c2)}</div>
+            </div>
+            <div class="rules">
+              <span class="rarity">${rarity.star} ${treatment.label} ${card.rarity}</span>
+              <span>${card.line}</span>
+              <div class="sell-row"><span class="qty">Qty ${card.qty || 1}</span>${sell}</div>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function renderPacks() {
+      $("#packGrid").innerHTML = packs.map(pack => `
+        <article class="pack">
+          <div class="pack-art" style="--pack-bg:${pack.bg}">${pack.name.split(" ").slice(0, 2).join(" ")}</div>
+          <h3>${pack.name}</h3>
+          <p>${pack.note}</p>
+          <span class="stock-pill">Shelf stock: ${state.stock[pack.id] || 0}</span>
+          <div class="pack-actions">
+            <button data-buy-pack="${pack.id}">Buy ${money(pack.cost)}</button>
+            <button data-pack="${pack.id}" ${(state.stock[pack.id] || 0) <= 0 ? "disabled" : ""}>Open 1</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderShopFloor() {
+      const visible = [state.activeCustomer, ...state.queue.slice(0, 5)].filter(Boolean);
+      const floor = $("#shopFloor");
+      const fixtures = `<div class="display-case"></div><div class="counter"></div>`;
+      const people = visible.map((customer, index) => {
+        const ask = describeCustomer(customer).replace(/^is |^wants |^asked /, "");
+        return `
+          <div class="customer ${index === 0 && state.activeCustomer ? "active" : ""}" style="--x:${customer.x}%;--y:${customer.y}px;--delay:${index * -.22}s;--shirt:${customer.shirt}">
+            <div class="head"></div>
+            <div class="body"></div>
+            <div class="bubble">${ask}</div>
+          </div>`;
+      }).join("");
+      floor.innerHTML = people + fixtures;
+    }
+
+    function renderCustomerRequest() {
+      const customer = state.activeCustomer;
+      if (!customer) {
+        $("#customerRequest").innerHTML = `
+          <div class="request-card">
+            <h3>No one at the counter</h3>
+            <p>Call the next customer, then choose a sealed pack, matching single, snack sale, or pass.</p>
+          </div>`;
+        return;
+      }
+      const matches = matchingCards(customer);
+      const pack = packById(customer.packId);
+      const bestSingle = matches[0];
+      const packOffer = customer.want === "pack"
+        ? `<button class="offer" data-customer-pack="${pack.id}" ${(state.stock[pack.id] || 0) <= 0 ? "disabled" : ""}>Sell ${pack.name}<br>${money(Math.round(pack.cost * (1.55 + state.rep * .01)))}</button>`
+        : packs.map(item => `<button class="offer ghost" data-customer-pack="${item.id}" ${(state.stock[item.id] || 0) <= 0 ? "disabled" : ""}>Offer ${item.name}<br>${state.stock[item.id] || 0} in stock</button>`).join("");
+      const singleOffer = bestSingle
+        ? `<button class="offer" data-customer-single="${bestSingle.id}">Sell ${bestSingle.treatment} ${bestSingle.name}<br>${money(Math.round(cardValue(bestSingle) * (1.15 + Math.min(.35, state.rep * .01))))}</button>`
+        : `<button class="offer" disabled>No matching single</button>`;
+      $("#customerRequest").innerHTML = `
+        <div class="request-card">
+          <h3>${customer.name} ${describeCustomer(customer)}</h3>
+          <p>Patience ${customer.patience}. Matching singles: ${matches.length}. Sealed stock can save the sale if the binder is thin.</p>
+          <div class="offer-grid">
+            ${packOffer}
+            ${singleOffer}
+            <button class="offer ghost" data-customer-snack="1">Sleeves + snacks</button>
+            <button class="offer ghost" data-customer-pass="1">Pass</button>
+          </div>
+        </div>`;
+    }
+
+    function renderFilters() {
+      const filters = ["All", ...Object.keys(rarities)];
+      $("#filters").innerHTML = filters.map(filter => `
+        <button class="filter ${activeFilter === filter ? "active" : ""}" data-filter="${filter}">${filter}</button>
+      `).join("");
+    }
+
+    function renderBinder() {
+      renderFilters();
+      let cards = Object.values(state.cards).sort((a, b) => cardValue(b) - cardValue(a));
+      if (activeFilter !== "All") cards = cards.filter(card => card.rarity === activeFilter);
+      $("#binderCards").innerHTML = cards.length
+        ? cards.map(card => cardHTML(card)).join("")
+        : `<div class="empty">The binder is waiting for its first shiny page. Open a pack or two.</div>`;
+    }
+
+    function renderUpgrades() {
+      $("#upgradeGrid").innerHTML = upgrades.map(upgrade => {
+        const level = state.upgrades[upgrade.id];
+        const maxed = level >= upgrade.max;
+        return `
+          <article class="upgrade">
+            <h3>${upgrade.name}</h3>
+            <p>${upgrade.effect}</p>
+            <p><strong>Level ${level}/${upgrade.max}</strong></p>
+            <button data-upgrade="${upgrade.id}" ${maxed ? "disabled" : ""}>${maxed ? "Maxed" : `Upgrade · ${money(upgradeCost(upgrade))}`}</button>
+          </article>`;
+      }).join("");
+    }
+
+    function renderLog() {
+      $("#log").innerHTML = state.log.length
+        ? state.log.map(line => `<div class="log-line">${line}</div>`).join("")
+        : `<div class="empty">No entries yet. The register tape is clean.</div>`;
+    }
+
+    function renderStats() {
+      const collection = Object.values(state.cards).reduce((sum, card) => sum + card.qty, 0);
+      const stock = Object.values(state.stock).reduce((sum, count) => sum + count, 0);
+      $("#cash").textContent = money(state.cash);
+      $("#rep").textContent = state.rep;
+      $("#day").textContent = state.day;
+      $("#collection").textContent = collection;
+      $("#stockCount").textContent = stock;
+      $("#dayMeter").style.width = `${state.time}%`;
+      const minutes = 10 * 60 + Math.floor((state.time / 100) * 8 * 60);
+      const hour24 = Math.min(18, Math.floor(minutes / 60));
+      const displayHour = hour24 > 12 ? hour24 - 12 : hour24;
+      $("#clockText").textContent = `${displayHour}:00 ${hour24 >= 12 ? "PM" : "AM"}`;
+      $("#serveHint").textContent = state.activeCustomer ? "Busy" : `${state.queue.length} waiting`;
+      $("#eventCost").textContent = money(eventCost());
+      $("#customerMood").textContent = state.queue.length > 10 ? "Packed aisles" : state.queue.length > 4 ? "Steady traffic" : state.queue.length > 0 || state.activeCustomer ? "A few regulars" : "Empty shop";
+      $("#statusLine").textContent = state.cash < 0 ? "Rent is breathing down your neck" : state.rep > 20 ? "The local scene knows your name" : "Fresh sleeves, dusty register";
+    }
+
+    function update() {
+      renderStats();
+      renderShopFloor();
+      renderCustomerRequest();
+      renderPacks();
+      renderBinder();
+      renderUpgrades();
+      renderLog();
+      save();
+      if (state.time >= 100) {
+        $("#serveBtn").disabled = true;
+        $("#organizeBtn").disabled = true;
+        $("#eventBtn").disabled = true;
+      } else {
+        $("#serveBtn").disabled = !!state.activeCustomer || state.queue.length <= 0;
+        $("#organizeBtn").disabled = false;
+        $("#eventBtn").disabled = state.eventBooked;
+      }
+    }
+
+    function bindEvents() {
+      document.addEventListener("click", event => {
+        const buyPackBtn = event.target.closest("[data-buy-pack]");
+        if (buyPackBtn) buyPackStock(packs.find(pack => pack.id === buyPackBtn.dataset.buyPack));
+
+        const packBtn = event.target.closest("[data-pack]");
+        if (packBtn) openPack(packs.find(pack => pack.id === packBtn.dataset.pack));
+
+        const customerPackBtn = event.target.closest("[data-customer-pack]");
+        if (customerPackBtn) sellToCustomer("pack", customerPackBtn.dataset.customerPack);
+
+        const customerSingleBtn = event.target.closest("[data-customer-single]");
+        if (customerSingleBtn) sellToCustomer("single", customerSingleBtn.dataset.customerSingle);
+
+        const customerSnackBtn = event.target.closest("[data-customer-snack]");
+        if (customerSnackBtn) sellToCustomer("snack");
+
+        const customerPassBtn = event.target.closest("[data-customer-pass]");
+        if (customerPassBtn) passCustomer();
+
+        const sellBtn = event.target.closest("[data-sell]");
+        if (sellBtn) sellCard(sellBtn.dataset.sell);
+
+        const upgradeBtn = event.target.closest("[data-upgrade]");
+        if (upgradeBtn) buyUpgrade(upgradeBtn.dataset.upgrade);
+
+        const filterBtn = event.target.closest("[data-filter]");
+        if (filterBtn) {
+          activeFilter = filterBtn.dataset.filter;
+          renderBinder();
+        }
+
+        const tabBtn = event.target.closest("[data-tab]");
+        if (tabBtn) {
+          $$(".tab").forEach(tab => tab.classList.toggle("active", tab === tabBtn));
+          $$(".view").forEach(view => view.classList.remove("active"));
+          $(`#${tabBtn.dataset.tab}View`).classList.add("active");
+        }
+      });
+
+      $("#serveBtn").addEventListener("click", callNextCustomer);
+      $("#organizeBtn").addEventListener("click", organizeBinder);
+      $("#eventBtn").addEventListener("click", hostEvent);
+      $("#endDayBtn").addEventListener("click", endDay);
+      $("#sellDupesBtn").addEventListener("click", sellDuplicateCommons);
+      $("#closeReveal").addEventListener("click", () => $("#packStage").classList.remove("open", "opening"));
+      $("#packStage").addEventListener("click", event => {
+        if (event.target.id === "packStage") $("#packStage").classList.remove("open", "opening");
+      });
+    }
+
+    load();
+    if (!state.queue.length && !state.activeCustomer && state.customers > 0) {
+      state.queue = Array.from({ length: state.customers }, (_, index) => generateCustomer(index));
+    }
+    if (!state.log.length) {
+      addLog("Unlocked the front door with $150, a borrowed display case, and dangerous optimism.");
+    }
+    bindEvents();
+    update();
+  </script>
+</body>
+</html>
